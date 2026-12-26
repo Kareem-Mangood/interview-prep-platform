@@ -1,0 +1,30 @@
+@startuml
+autonumber
+actor User
+participant "Frontend\n(App.jsx)" as FE
+participant "Backend\n(FastAPI)" as BE
+participant "Gemini Client\n(GEMINI_MODEL)" as LLM
+database "PostgreSQL" as DB
+
+User -> FE : Enter job_title (count 2..12) & click Generate
+FE -> BE : POST /api/questions/generate
+BE -> BE : Trim & validate payload (Pydantic -> 422 if invalid)
+BE -> LLM : Request structured questions
+alt Success
+  LLM --> BE : JSON { questions: [...] }
+  BE --> FE : 200 OK (questions payload)
+  FE --> User : Render generated question cards
+  opt User clicks "Save to Bank"
+    User -> FE : Click Save to Bank on a card
+    FE -> BE : POST /api/questions (job_title, type, question)
+    BE -> DB : INSERT into questions
+    DB --> BE : Saved record (id, created_at)
+    BE --> FE : 201 Created (QuestionResponse)
+    FE --> User : Mark card as "Saved"
+  end
+else Missing Key / LLM Error
+  LLM --> BE : Error / 429 / Timeout
+  BE --> FE : 500 (missing key) or sanitized 502
+  FE --> User : Show dismissible error banner
+end
+@enduml

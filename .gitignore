@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+*.db
+test.db
+.pytest_cache/
+coverage.xml

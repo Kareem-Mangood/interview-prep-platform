@@ -1,0 +1,16 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity "questions" {
+  * id : INTEGER <<PK, index>>
+  --
+  * job_title : VARCHAR(150) <<index>>
+  * type : VARCHAR(50) <<index, technical | behavioral>>
+  * question : TEXT
+  answer : TEXT <<nullable>>
+  difficulty : VARCHAR(20) <<nullable, easy | medium | hard>>
+  * is_flagged : BOOLEAN <<default false>>
+  created_at : TIMESTAMP WITH TZ <<default now()>>
+}
+@enduml

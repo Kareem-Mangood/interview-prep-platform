@@ -1,0 +1,45 @@
+@startuml
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam nodesep 60
+skinparam ranksep 65
+skinparam defaultFontName Arial
+
+skinparam rectangle {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+  RoundCorner 8
+}
+skinparam database {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+}
+skinparam cloud {
+  BackgroundColor #FFFFFF
+  BorderColor #475569
+}
+
+node "Developer / Reviewer Machine" {
+  rectangle "Browser\nReact + Vite UI" as ui
+
+  rectangle "Docker Compose Network" as net {
+    rectangle "frontend\nNginx + React (:80 -> host :3000)" as fe
+    rectangle "backend\nFastAPI + SQLAlchemy (:8000)" as be
+    database "db\nPostgreSQL 16\n(postgres_data)" as db
+  }
+}
+
+cloud "External Services" {
+  rectangle "Gemini API\n(GEMINI_MODEL)" as llm
+  rectangle "GitHub Actions CI\n(pytest + npm run build)" as ci
+}
+
+ui -[hidden]down-> net
+ui --> fe : "  HTTP :3000 (Static SPA)"
+ui --> be : "  REST /api/* (:8000)"
+be --> db : "  ORM (MVP create_all)"
+
+be -right-> llm : "  JSON + API Key"
+ci .up.> be : "  CI Tests (SQLite + Mocked)"
+ci .up.> fe : "  CI Build (npm run build)"
+@enduml

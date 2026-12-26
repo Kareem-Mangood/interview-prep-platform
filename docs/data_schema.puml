@@ -1,0 +1,59 @@
+@startuml
+class GenerateRequest {
+  +job_title : string <2..150, trimmed>
+  +count : int = 6 <4..10>
+}
+
+class GeneratedQuestionItem {
+  +type : "technical" | "behavioral"
+  +question : string
+}
+
+class GenerateResponse {
+  +questions : GeneratedQuestionItem[]
+}
+
+class QuestionCreate {
+  +job_title : string <2..150, trimmed>
+  +type : "technical" | "behavioral"
+  +question : string <min 5, trimmed>
+  +answer : string?
+  +difficulty : "easy" | "medium" | "hard"?
+  +is_flagged : bool = false
+}
+
+class QuestionUpdate {
+  +answer : string?
+  +difficulty : "easy" | "medium" | "hard"?
+  +is_flagged : bool?
+}
+
+class QuestionResponse {
+  +id : int
+  +job_title : string
+  +type : string
+  +question : string
+  +answer : string?
+  +difficulty : string?
+  +is_flagged : bool
+  +created_at : datetime
+}
+
+class PaginatedQuestionsResponse {
+  +items : QuestionResponse[]
+  +total : int
+  +page : int
+  +page_size : int
+}
+
+class StatsResponse {
+  +total_questions : int
+  +flagged_questions : int
+  +by_type : dict<string, int>
+  +by_difficulty : dict<string, int>
+  +by_job_title : dict<string, int>
+}
+
+GenerateResponse *-- "0..*" GeneratedQuestionItem
+PaginatedQuestionsResponse *-- "0..*" QuestionResponse
+@enduml
